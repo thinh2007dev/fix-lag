@@ -1,0 +1,296 @@
+repeat task.wait() until game:IsLoaded()
+print("⚡ CTHub SuperCleaner v24 — Full Admin Safe Realtime Cleaner (every 2s)")
+
+-- // 🔧 Services
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local FarmFolder = Workspace:FindFirstChild("Farm")
+local PetsFolder = Workspace:FindFirstChild("PetsPhysical")
+local Terrain = Workspace:FindFirstChild("Terrain")
+local WeatherVisuals = Workspace:FindFirstChild("WeatherVisuals")
+local Assets = ReplicatedStorage:FindFirstChild("Assets")
+
+--------------------------------------------------------
+-- ✅ Safe destroy
+--------------------------------------------------------
+local function safeDestroy(obj)
+	pcall(function()
+		if obj and obj.Parent then obj:Destroy() end
+	end)
+end
+
+--------------------------------------------------------
+-- 🌾 Find your farm
+--------------------------------------------------------
+local function getMyFarm()
+	if not FarmFolder then return nil end
+	for _, farm in ipairs(FarmFolder:GetChildren()) do
+		local imp = farm:FindFirstChild("Important")
+		if imp and imp:FindFirstChild("Data") then
+			local data = imp.Data
+			local owner = data:FindFirstChild("Owner")
+			if owner and (owner.Value == LocalPlayer or tostring(owner.Value) == LocalPlayer.Name) then
+				return farm
+			end
+		end
+	end
+	return nil
+end
+
+--------------------------------------------------------
+-- 💨 Remove other farms
+--------------------------------------------------------
+local function removeOtherFarms(myFarm)
+	if not FarmFolder then return end
+	for _, farm in ipairs(FarmFolder:GetChildren()) do
+		if farm ~= myFarm then safeDestroy(farm) end
+	end
+end
+
+--------------------------------------------------------
+-- 🐾 Remove all pets
+--------------------------------------------------------
+local function removeAllPets()
+	if not PetsFolder then return end
+	for _, folder in ipairs(PetsFolder:GetChildren()) do
+		safeDestroy(folder)
+	end
+end
+
+--------------------------------------------------------
+-- 🥚 Clean your farm (keep only PetEgg)
+--------------------------------------------------------
+local function cleanMyFarm(myFarm)
+	if not myFarm then return end
+	local imp = myFarm:FindFirstChild("Important")
+	if not imp then return end
+	local obj = imp:FindFirstChild("Objects_Physical")
+	if not obj then return end
+
+	for _, item in ipairs(obj:GetChildren()) do
+		if item.Name ~= "PetEgg" then
+			safeDestroy(item)
+		end
+	end
+
+	local egg = obj:FindFirstChild("PetEgg")
+	if egg then
+		for _, d in ipairs(egg:GetDescendants()) do
+			if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam")
+			or d:IsA("Smoke") or d:IsA("Fire") or d:IsA("Sparkles") then
+				pcall(function() d.Enabled = false end)
+			end
+		end
+	end
+end
+
+--------------------------------------------------------
+-- ☁️ Remove weather, terrain & WeatherVisuals effects
+--------------------------------------------------------
+local function removeWeather()
+	if WeatherVisuals then
+		for _, obj in ipairs(WeatherVisuals:GetDescendants()) do
+			local n = obj.Name:lower()
+			if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam")
+			or obj:IsA("Attachment") or obj:IsA("Smoke") or obj:IsA("Fire")
+			or obj:IsA("Sparkles") or obj:IsA("Explosion")
+			or obj:IsA("PointLight") or obj:IsA("SpotLight")
+			or n:find("particle") or n:find("splash") or n:find("mist")
+			or n:find("rain") or n:find("snow") or n:find("fog")
+			or n:find("lightning") or n:find("thunder") or n:find("storm") then
+				safeDestroy(obj)
+			end
+		end
+	end
+
+	if Terrain then
+		local targets = {"BigPopEffect","MediumPopEffect","PopEffect","Rain","Fog","Snow","Lightning","Storm","Thunder"}
+		for _, name in ipairs(targets) do
+			local fx = Terrain:FindFirstChild(name)
+			if fx then safeDestroy(fx) end
+		end
+
+		for _, obj in ipairs(Terrain:GetDescendants()) do
+			local n = obj.Name:lower()
+			if n:find("rain") or n:find("fog") or n:find("snow") or n:find("lightning")
+			or n:find("storm") or n:find("thunder") or n:find("pop")
+			or obj:IsA("ParticleEmitter") or obj:IsA("Beam") or obj:IsA("Trail")
+			or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") then
+				safeDestroy(obj)
+			end
+		end
+	end
+end
+
+--------------------------------------------------------
+-- 🌪️ Remove Tornado
+--------------------------------------------------------
+local function removeTornado()
+	if not Assets then return end
+	local tornado = Assets:FindFirstChild("Tornado")
+	if not tornado then return end
+	for _, v in ipairs(tornado:GetDescendants()) do
+		local n = v.Name:lower()
+		if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam")
+		or v:IsA("Attachment") or v:IsA("Smoke") or v:IsA("Fire")
+		or v:IsA("Sparkles") or v:IsA("Explosion") or v:IsA("PointLight") or v:IsA("SpotLight")
+		or n:find("tornado") or n:find("wind") or n:find("gust") then
+			safeDestroy(v)
+		end
+	end
+end
+
+--------------------------------------------------------
+-- ⚡ Remove lightning / thunder / flash / beam effects
+--------------------------------------------------------
+local function removeLightningEverywhere()
+	local searchFolders = {
+		Workspace, Lighting, Terrain,
+		Assets and Assets:FindFirstChild("Fireworks"),
+		Assets and Assets:FindFirstChild("Thunder"),
+		Assets and Assets:FindFirstChild("Lightning"),
+		Assets and Assets:FindFirstChild("Events"),
+	}
+	for _, folder in ipairs(searchFolders) do
+		if folder then
+			for _, v in ipairs(folder:GetDescendants()) do
+				local n = v.Name:lower()
+				if n:find("lightning") or n:find("thunder") or n:find("strike")
+				or n:find("flash") or n:find("electro") or n:find("zap")
+				or n:find("beam") or n:find("spark") or n:find("fx") then
+					safeDestroy(v)
+				end
+				if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam")
+				or v:IsA("Explosion") or v:IsA("Sparkles") or v:IsA("PointLight")
+				or v:IsA("SpotLight") then
+					safeDestroy(v)
+				end
+			end
+		end
+	end
+end
+
+--------------------------------------------------------
+-- 🎆 Remove fireworks (JulyAssets + BeanstalkAssets)
+--------------------------------------------------------
+local function removeFireworks()
+	local JulyAssets = Assets and Assets:FindFirstChild("JulyAssets")
+	local Fireworks = Assets and Assets:FindFirstChild("Fireworks")
+	local BeanstalkAssets = Fireworks and Fireworks:FindFirstChild("BeanstalkAssets")
+
+	for _, folder in ipairs({JulyAssets, BeanstalkAssets}) do
+		if folder then
+			for _, v in ipairs(folder:GetDescendants()) do
+				local n = v.Name:lower()
+				if n:find("firework") or n:find("spark") or n:find("explosion")
+				or n:find("trail") or n:find("smoke") or n:find("flash")
+				or n:find("blast") or n:find("lightning") or n:find("thunder") then
+					safeDestroy(v)
+				end
+				if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam")
+				or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles") or v:IsA("Explosion") then
+					safeDestroy(v)
+				end
+			end
+		end
+	end
+end
+
+--------------------------------------------------------
+-- 🧠 Remove admin update FX (Brainrot_Sammy_Assets)
+--------------------------------------------------------
+local function removeBrainrotAssets()
+	local brainrot = ReplicatedStorage:FindFirstChild("Brainrot_Sammy_Assets")
+	if not brainrot then return end
+	for _, v in ipairs(brainrot:GetDescendants()) do
+		local n = v.Name:lower()
+		if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam")
+		or v:IsA("Smoke") or v:IsA("Fire") or v:IsA("Sparkles")
+		or v:IsA("Explosion") or v:IsA("PointLight") or v:IsA("SpotLight")
+		or v:IsA("SurfaceLight") or v:IsA("Attachment")
+		or n:find("fx") or n:find("effect") or n:find("particle")
+		or n:find("beam") or n:find("trail") or n:find("glow")
+		or n:find("light") or n:find("blast") then
+			safeDestroy(v)
+		end
+	end
+end
+
+--------------------------------------------------------
+-- 🕒 Remove EventTimingStorage + GameEvents
+--------------------------------------------------------
+local function removeEventStorages()
+	for _, path in ipairs({"EventTimingStorage", "GameEvents"}) do
+		local folder = ReplicatedStorage:FindFirstChild(path)
+		if folder then
+			for _, v in ipairs(folder:GetDescendants()) do
+				if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam")
+				or v:IsA("Explosion") or v:IsA("Smoke") or v:IsA("Fire")
+				or v:IsA("Sparkles") or v:IsA("Attachment") then
+					safeDestroy(v)
+				end
+			end
+		end
+	end
+end
+
+--------------------------------------------------------
+-- 🎨 Reduce graphics
+--------------------------------------------------------
+local function reduceGraphics()
+	pcall(function()
+		settings():GetService("RenderSettings").QualityLevel = Enum.QualityLevel.Level01
+	end)
+	pcall(function()
+		Lighting.GlobalShadows = false
+		Lighting.EnvironmentDiffuseScale = 0
+		Lighting.EnvironmentSpecularScale = 0
+		Lighting.Brightness = 1
+		Lighting.FogStart = 1e5
+		Lighting.FogEnd = 1e6
+	end)
+end
+
+--------------------------------------------------------
+-- 🔁 Realtime cleaning loop (every 2–3s)
+--------------------------------------------------------
+task.spawn(function()
+	while task.wait(math.random(2, 3)) do
+		local myFarm = getMyFarm()
+		reduceGraphics()
+		removeAllPets()
+		removeWeather()
+		removeTornado()
+		removeLightningEverywhere()
+		removeFireworks()
+		removeBrainrotAssets()
+		removeEventStorages()
+		if myFarm then
+			removeOtherFarms(myFarm)
+			cleanMyFarm(myFarm)
+		end
+	end
+end)
+
+--------------------------------------------------------
+-- 🏁 Initial clean on load
+--------------------------------------------------------
+local myFarm = getMyFarm()
+reduceGraphics()
+removeAllPets()
+removeWeather()
+removeTornado()
+removeLightningEverywhere()
+removeFireworks()
+removeBrainrotAssets()
+removeEventStorages()
+if myFarm then
+	removeOtherFarms(myFarm)
+	cleanMyFarm(myFarm)
+end
+
+print("✅ CTHub SuperCleaner v24: Realtime full clean (every 2–3s) — giữ farm bạn + PetEgg, xoá toàn bộ effect, thunder, weather, fireworks, tornado, brainrot, admin FX.")
