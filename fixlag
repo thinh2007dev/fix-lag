@@ -1,5 +1,5 @@
 repeat task.wait() until game:IsLoaded()
-print("⚡ CTHub SuperCleaner v24 — Full Admin Safe Realtime Cleaner (every 2s) [No Player Delete Fix]")
+print("⚡ CTHub SuperCleaner v24 — Full Admin Safe Realtime Cleaner (every 2s, No Player Hide)")
 
 -- // 🔧 Services
 local Players = game:GetService("Players")
@@ -15,17 +15,18 @@ local WeatherVisuals = Workspace:FindFirstChild("WeatherVisuals")
 local Assets = ReplicatedStorage:FindFirstChild("Assets")
 
 --------------------------------------------------------
--- ✅ Safe destroy (skip player characters)
+-- ✅ Safe destroy (không xoá người chơi)
 --------------------------------------------------------
 local function safeDestroy(obj)
 	pcall(function()
 		if not obj or not obj.Parent then return end
 
-		-- ⛔ Không xoá nhân vật của bất kỳ người chơi nào
-		if obj:IsDescendantOf(Workspace:FindFirstChild("Players")) then return end
-		if obj:IsDescendantOf(Workspace:FindFirstChild("Player_Characters")) then return end
-		if obj:IsDescendantOf(Workspace:FindFirstChild("Player_Orientation_References")) then return end
-		if Players:GetPlayerFromCharacter(obj) then return end
+		-- 🧍 Bỏ qua các model/character của người chơi
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr.Character and obj:IsDescendantOf(plr.Character) then
+				return
+			end
+		end
 
 		obj:Destroy()
 	end)
@@ -301,4 +302,4 @@ if myFarm then
 	cleanMyFarm(myFarm)
 end
 
-print("✅ CTHub SuperCleaner v24 (No Player Delete): Full realtime clean — giữ farm + PetEgg, xoá toàn bộ effect, thunder, tornado, admin FX, KHÔNG xoá người chơi.")
+print("✅ CTHub SuperCleaner v24 (No Player Hide): giữ farm bạn + PetEgg, xoá toàn bộ effect, thunder, tornado, weather, fireworks, brainrot, admin FX, KHÔNG xoá người chơi.")
